@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Trading Analyst Dashboard</title>
+    <title>AI Trading Analyst Dashboard - Pro Edition</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -44,7 +44,7 @@
             color: #d1d4dc;
             overflow-x: hidden;
         }
-        /* Custom Scrollbar for Terminal / Dark theme */
+        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -65,13 +65,11 @@
             backdrop-filter: blur(8px);
             border: 1px solid rgba(42, 46, 57, 0.6);
         }
-        /* Custom focus rings and styling adjustments */
         input:focus, select:focus, textarea:focus {
             outline: none;
             border-color: #2962ff !important;
             box-shadow: 0 0 0 1px rgba(41, 98, 255, 0.4);
         }
-        /* Pulse animations for status indicators */
         .pulse-active {
             animation: pulse-green 2s infinite;
         }
@@ -80,7 +78,6 @@
             70% { box-shadow: 0 0 0 6px rgba(8, 153, 129, 0); }
             100% { box-shadow: 0 0 0 0 rgba(8, 153, 129, 0); }
         }
-        /* Custom codeblock rendering */
         pre code {
             font-family: 'JetBrains Mono', monospace;
         }
@@ -88,31 +85,108 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
-    <!-- Top Header Navigation -->
-    <header class="w-full bg-[#131722] border-b border-[#2a2e39] sticky top-0 z-50 px-4 py-3 flex flex-wrap justify-between items-center shadow-lg">
-        <div class="flex items-center space-x-3">
-            <div class="bg-brandAccent text-white p-2 rounded-lg flex items-center justify-center shadow-md shadow-brandAccent/20">
-                <i class="fa-solid fa-chart-line text-lg"></i>
+    <!-- AUTHENTICATION CONTAINER LAYER -->
+    <div id="authScreen" class="fixed inset-0 z-50 bg-[#0B0E14] flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-brandCard border border-brandBorder rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-brandAccent to-emerald-500"></div>
+            
+            <div class="text-center mb-6">
+                <div class="inline-flex bg-brandAccent/10 text-brandAccent p-3.5 rounded-2xl mb-3">
+                    <i class="fa-solid fa-shield-halved text-2xl"></i>
+                </div>
+                <h2 id="authTitle" class="text-xl font-extrabold text-white">Sign In Trader</h2>
+                <p id="authSubtitle" class="text-xs text-zinc-400 mt-1">Akses repositori strategi & analisis multi-dokumen terproteksi</p>
             </div>
-            <div>
-                <h1 class="text-lg font-extrabold text-white tracking-wide uppercase">AI Trading Analyst</h1>
-                <p class="text-xs text-zinc-400">Professional-Grade Multi-Doc Strategic Intelligence</p>
+
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-zinc-400 font-semibold mb-1 uppercase tracking-wider">Alamat Email</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-500 text-xs">
+                            <i class="fa-solid fa-envelope"></i>
+                        </span>
+                        <input type="email" id="authEmail" required placeholder="name@example.com"
+                            class="w-full bg-brandInput border border-brandBorder rounded-lg py-2 pl-9 pr-4 text-xs text-white placeholder-zinc-600 transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-zinc-400 font-semibold mb-1 uppercase tracking-wider">Kata Sandi</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-500 text-xs">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="authPassword" required placeholder="••••••••"
+                            class="w-full bg-brandInput border border-brandBorder rounded-lg py-2 pl-9 pr-10 text-xs text-white placeholder-zinc-600 transition-colors">
+                        <button type="button" onclick="toggleVisibility('authPassword', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-zinc-300">
+                            <i class="fa-regular fa-eye-slash text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="authSubmitBtn" class="w-full bg-brandAccent hover:bg-brandAccentHover text-white font-bold py-2 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> <span id="authSubmitText">Masuk Sekarang</span>
+                </button>
+            </form>
+
+            <div class="mt-5 text-center border-t border-brandBorder/60 pt-4">
+                <p class="text-xs text-zinc-500">
+                    <span id="authSwitchText">Belum memiliki akun?</span> 
+                    <button type="button" onclick="toggleAuthMode()" id="authSwitchBtn" class="text-brandAccent hover:underline font-semibold ml-1">Daftar Baru</button>
+                </p>
             </div>
         </div>
-        <div class="flex items-center space-x-4 mt-2 sm:mt-0">
-            <!-- Sandbox Mode Indicator Status -->
-            <div id="sandboxIndicator" class="flex items-center space-x-2 bg-emerald-950/40 border border-emerald-500/30 px-3 py-1.5 rounded-full">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-active"></span>
-                <span class="text-xs font-semibold text-emerald-400">Sandbox Mode Aktif</span>
+    </div>
+
+    <!-- Top Header Navigation (Fixed Layout, Sleek Grid Alignment) -->
+    <header class="w-full bg-[#131722] border-b border-[#2a2e39] sticky top-0 z-40 px-4 py-3 shadow-lg">
+        <div class="max-w-8xl mx-auto flex flex-col md:flex-row md:justify-between md:items-center gap-3">
+            <!-- Left Side: Logo & Main Titles -->
+            <div class="flex items-center space-x-3">
+                <div class="bg-brandAccent text-white p-2 rounded-lg flex items-center justify-center shadow-md shadow-brandAccent/20 shrink-0">
+                    <i class="fa-solid fa-chart-line text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-base md:text-lg font-extrabold text-white tracking-wide uppercase">
+                            AI Trading Analyst
+                        </h1>
+                        <span class="bg-brandAccent text-[9px] px-1.5 py-0.5 rounded text-white font-semibold uppercase tracking-wider">Pro Multi-TF</span>
+                    </div>
+                    <p class="text-[10px] md:text-xs text-zinc-400 truncate max-w-[280px] sm:max-w-md md:max-w-none">
+                        Professional Multi-Doc Strategy & Multi-Timeframe Analytical Intelligence
+                    </p>
+                </div>
             </div>
-            <div id="liveIndicator" class="hidden flex items-center space-x-2 bg-blue-950/40 border border-blue-500/30 px-3 py-1.5 rounded-full">
-                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                <span class="text-xs font-semibold text-blue-400">Live API Terhubung</span>
-            </div>
-            <!-- Dynamic Current Time System -->
-            <div class="text-right hidden md:block">
-                <p class="text-xs text-zinc-400">UTC System Time</p>
-                <p id="system-time" class="text-sm font-mono text-zinc-200">--:--:--</p>
+
+            <!-- Right Side: Status Badges, Profile & Time Tracker -->
+            <div class="flex items-center justify-between md:justify-end gap-3 border-t border-brandBorder/40 md:border-t-0 pt-2 md:pt-0 shrink-0">
+                <div class="flex items-center gap-2">
+                    <div id="sandboxIndicator" class="flex items-center space-x-1.5 bg-emerald-950/40 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-active"></span>
+                        <span class="text-[10px] font-bold text-emerald-400">Sandbox</span>
+                    </div>
+                    <div id="liveIndicator" class="hidden flex items-center space-x-1.5 bg-blue-950/40 border border-blue-500/30 px-2.5 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                        <span class="text-[10px] font-bold text-blue-400">Live API</span>
+                    </div>
+                </div>
+                
+                <div class="h-4 w-[1px] bg-brandBorder hidden md:block"></div>
+                
+                <!-- Logged In User Info & Signout -->
+                <div id="userInfoHeader" class="flex items-center space-x-2 text-xs">
+                    <span class="bg-zinc-800 text-zinc-300 font-mono px-2 py-1 rounded border border-brandBorder" id="userEmailBadge">trader@pro.com</span>
+                    <button onclick="handleLogout()" class="text-zinc-400 hover:text-red-400 transition-colors p-1" title="Keluar">
+                        <i class="fa-solid fa-power-off text-sm"></i>
+                    </button>
+                </div>
+
+                <div class="h-4 w-[1px] bg-brandBorder hidden md:block"></div>
+
+                <div class="text-right font-mono text-[10px] md:text-xs text-zinc-400">
+                    <span id="system-time">--:--:-- NY Time</span>
+                </div>
             </div>
         </div>
     </header>
@@ -120,7 +194,7 @@
     <!-- Main Dashboard Container Grid -->
     <main class="flex-1 w-full max-w-8xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
         
-        <!-- Left Panel: Configurations & Assets (lg:col-span-4) -->
+        <!-- Left Panel: Configurations, Documents & Custom Prompt (lg:col-span-4) -->
         <section class="lg:col-span-4 space-y-5 flex flex-col">
             
             <!-- API Key Configurations Card -->
@@ -128,9 +202,9 @@
                 <div class="absolute top-0 left-0 w-1 h-full bg-brandAccent"></div>
                 <div class="flex justify-between items-center mb-3">
                     <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-key text-brandAccent"></i> Konfigurasi API Kunci
+                        <i class="fa-solid fa-key text-brandAccent"></i> Konfigurasi API & Model
                     </h2>
-                    <span class="text-[10px] text-zinc-500 uppercase tracking-widest">Wajib Diisi</span>
+                    <span class="text-[10px] text-zinc-500 uppercase tracking-widest font-mono">Setup</span>
                 </div>
                 
                 <div class="space-y-3.5">
@@ -146,7 +220,14 @@
                                 <i class="fa-regular fa-eye-slash text-xs"></i>
                             </button>
                         </div>
-                        <p class="text-[10px] text-zinc-500 mt-1">Menggunakan model <code class="text-zinc-300 font-mono">gemini-3-flash-preview</code>.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-zinc-400 font-medium mb-1">Pilih Model Gemini</label>
+                        <select id="geminiModelSelector" class="w-full bg-brandInput border border-brandBorder rounded-lg py-1.5 px-2.5 text-xs text-white transition-colors cursor-pointer">
+                            <option value="gemini-3-flash-preview" selected>Gemini 3 Flash (Rekomendasi/Cepat)</option>
+                            <option value="gemini-3.5-flash">Gemini 3.5 Flash (Performa Maksimal)</option>
+                        </select>
                     </div>
 
                     <div>
@@ -161,7 +242,7 @@
                                 <i class="fa-regular fa-eye-slash text-xs"></i>
                             </button>
                         </div>
-                        <p class="text-[10px] text-zinc-500 mt-1">Lewatkan jika ingin memakai data simulasi (Sandbox).</p>
+                        <p class="text-[10px] text-zinc-500 mt-1">Gunakan data simulasi (Sandbox) jika dikosongkan.</p>
                     </div>
 
                     <div class="flex space-x-2 pt-1">
@@ -176,29 +257,59 @@
             </div>
 
             <!-- PDF Document Management Card -->
-            <div class="bg-brandCard border border-brandBorder rounded-xl p-4 shadow-sm flex-1 flex flex-col relative overflow-hidden transition-all duration-300 hover:border-zinc-700">
+            <div class="bg-brandCard border border-brandBorder rounded-xl p-4 shadow-sm flex flex-col relative overflow-hidden transition-all duration-300 hover:border-zinc-700">
                 <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
                 <div class="flex justify-between items-center mb-3">
                     <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-file-pdf text-emerald-500"></i> Repositori Strategi (PDF)
+                        <i class="fa-solid fa-file-pdf text-emerald-500"></i> Repositori Strategi (Multi-PDF)
                     </h2>
                     <span id="pdfCounter" class="bg-emerald-950 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-900">0 PDF</span>
                 </div>
 
+                <!-- Vision Toggle Options -->
+                <div class="bg-zinc-900/50 border border-brandBorder/60 rounded-lg p-2.5 mb-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-zinc-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye text-emerald-400"></i> High-Fidelity Vision Mode
+                        </p>
+                        <p class="text-[10px] text-zinc-500 leading-normal">Render halaman PDF menjadi gambar (untuk berkas hasil scan/watermark tebal).</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer select-none">
+                        <input type="checkbox" id="visionModeToggle" class="sr-only peer" onchange="toggleVisionModeSetting()">
+                        <div class="w-9 h-5 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                </div>
+
                 <!-- Drag & Drop Zone -->
-                <div id="dropZone" class="border-2 border-dashed border-brandBorder hover:border-brandAccent/60 bg-brandInput rounded-lg p-5 text-center cursor-pointer transition-all duration-200">
+                <div id="dropZone" class="border-2 border-dashed border-brandBorder hover:border-brandAccent/60 bg-brandInput rounded-lg p-4 text-center cursor-pointer transition-all duration-200">
                     <input type="file" id="pdfFileInput" multiple accept=".pdf" class="hidden">
-                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-zinc-500 mb-2"></i>
-                    <p class="text-xs text-zinc-300 font-semibold mb-1">Unggah Dokumen Strategi PDF</p>
-                    <p class="text-[10px] text-zinc-500">Mendukung multi-file. Kami mengekstrak strategi di browser Anda secara privat.</p>
+                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-zinc-500 mb-1"></i>
+                    <p class="text-xs text-zinc-300 font-semibold mb-0.5">Unggah Dokumen Strategi PDF</p>
+                    <p class="text-[10px] text-zinc-500">Pilih & unggah banyak PDF secara bersamaan.</p>
                 </div>
 
                 <!-- Extracted Document List -->
-                <div class="flex-1 mt-3 overflow-y-auto max-h-[160px] lg:max-h-none space-y-2" id="pdfRegistryList">
-                    <div class="text-center py-6 text-zinc-600 text-xs flex flex-col items-center justify-center gap-2">
-                        <i class="fa-solid fa-box-open text-xl opacity-40"></i>
-                        Belum ada dokumen strategi yang terunggah.
+                <div class="mt-3 overflow-y-auto max-h-[140px] space-y-2" id="pdfRegistryList">
+                    <div class="text-center py-4 text-zinc-600 text-xs flex flex-col items-center justify-center gap-2">
+                        <i class="fa-solid fa-box-open text-lg opacity-40"></i>
+                        Belum ada dokumen strategi.
                     </div>
+                </div>
+            </div>
+
+            <!-- Custom Additional Instruction Prompt Box -->
+            <div class="bg-brandCard border border-brandBorder rounded-xl p-4 shadow-sm relative overflow-hidden transition-all duration-300 hover:border-zinc-700">
+                <div class="absolute top-0 left-0 w-1 h-full bg-violet-500"></div>
+                <div class="flex justify-between items-center mb-2.5">
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-feather-pointed text-violet-400"></i> Instruksi Tambahan (Teks)
+                    </h2>
+                    <span class="text-[9px] bg-violet-950 text-violet-400 border border-violet-900 px-1.5 py-0.5 rounded font-semibold tracking-wider font-mono">PROMPT</span>
+                </div>
+                <div>
+                    <textarea id="customInstructionInput" rows="3" placeholder="Contoh: Fokus pada pembalikan arah (reversals), hitung rasio minimal 1:2, abaikan sinyal berlawanan arah tren besar..." 
+                        class="w-full bg-brandInput border border-brandBorder rounded-lg p-2.5 text-xs text-white placeholder-zinc-600 transition-colors resize-none"></textarea>
+                    <p class="text-[9px] text-zinc-500 leading-normal mt-1">Catatan ini akan dikirim bersamaan dengan strategi PDF ke otak analisis Gemini.</p>
                 </div>
             </div>
 
@@ -207,33 +318,48 @@
                 <div class="absolute top-0 left-0 w-1 h-full bg-amber-500"></div>
                 <div class="flex justify-between items-center mb-3">
                     <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-globe text-amber-500"></i> Pemilih Aset Pasar
+                        <i class="fa-solid fa-globe text-amber-500"></i> Pemilih Aset & Multi-Timeframe
                     </h2>
-                    <span class="text-[10px] text-zinc-500 uppercase tracking-widest">Flexible Preset</span>
+                    <span class="text-[10px] text-zinc-500 uppercase tracking-widest font-mono">Aset</span>
                 </div>
 
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-xs text-zinc-400 font-medium mb-1">Aset & Pasangan Kategori</label>
-                        <select id="marketAssetSelector" onchange="handleMarketChange()" 
-                            class="w-full bg-brandInput border border-brandBorder rounded-lg py-2 px-3 text-xs text-white transition-colors cursor-pointer">
-                            <optgroup label="Forex (Valas)">
-                                <option value="EUR/USD" data-tv="FX:EURUSD" selected>EUR/USD (Euro / US Dollar)</option>
-                                <option value="GBP/USD" data-tv="FX:GBPUSD">GBP/USD (Great British Pound / US Dollar)</option>
-                                <option value="USD/JPY" data-tv="FX:USDJPY">USD/JPY (US Dollar / Japanese Yen)</option>
-                            </optgroup>
-                            <optgroup label="Index (Pasar Saham)">
-                                <option value="SPX" data-tv="SP:SPX">S&P 500 Index</option>
-                                <option value="IXIC" data-tv="NASDAQ:IXIC">NASDAQ Composite</option>
-                            </optgroup>
-                            <optgroup label="Commodity (Komoditas)">
-                                <option value="XAU/USD" data-tv="OANDA:XAUUSD">Gold / XAUUSD (Emas)</option>
-                                <option value="USOIL" data-tv="TVC:USOIL">Crude Oil WTI (Minyak Mentah)</option>
-                            </optgroup>
-                            <optgroup label="Simbol Kustom">
-                                <option value="CUSTOM" data-tv="CUSTOM">-- Tulis Simbol Kustom Sendiri --</option>
-                            </optgroup>
-                        </select>
+                <div class="space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 font-semibold mb-1 uppercase tracking-wide">Aset Pasar</label>
+                            <select id="marketAssetSelector" onchange="handleMarketChange()" 
+                                class="w-full bg-brandInput border border-brandBorder rounded-lg py-1.5 px-2.5 text-xs text-white transition-colors cursor-pointer">
+                                <optgroup label="Forex (Valas)">
+                                    <option value="EUR/USD" data-tv="FX:EURUSD" selected>EUR/USD (Euro / Dollar)</option>
+                                    <option value="GBP/USD" data-tv="FX:GBPUSD">GBP/USD (Pound / Dollar)</option>
+                                    <option value="USD/JPY" data-tv="FX:USDJPY">USD/JPY (Dollar / Yen)</option>
+                                </optgroup>
+                                <optgroup label="Index (Pasar Saham)">
+                                    <option value="SPX" data-tv="SP:SPX">S&P 500 Index</option>
+                                    <option value="IXIC" data-tv="NASDAQ:IXIC">NASDAQ Composite</option>
+                                </optgroup>
+                                <optgroup label="Commodity (Komoditas)">
+                                    <option value="XAU/USD" data-tv="OANDA:XAUUSD">Gold / XAUUSD (Emas)</option>
+                                    <option value="USOIL" data-tv="TVC:USOIL">Crude Oil WTI (Minyak)</option>
+                                </optgroup>
+                                <optgroup label="Simbol Kustom">
+                                    <option value="CUSTOM" data-tv="CUSTOM">-- Tulis Simbol Kustom --</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 font-semibold mb-1 uppercase tracking-wide">Visual Chart (TV)</label>
+                            <select id="chartTimeframeSelector" onchange="handleChartTimeframeChange()" 
+                                class="w-full bg-brandInput border border-brandBorder rounded-lg py-1.5 px-2.5 text-xs text-white transition-colors cursor-pointer">
+                                <option value="1m">1 Menit (1m)</option>
+                                <option value="5m">5 Menit (5m)</option>
+                                <option value="15m" selected>15 Menit (15m)</option>
+                                <option value="1H">1 Jam (1H)</option>
+                                <option value="4H">4 Jam (4H)</option>
+                                <option value="1D">1 Hari (1D)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <!-- Custom Ticker Manual Input Box -->
@@ -247,8 +373,47 @@
                             </button>
                         </div>
                         <p class="text-[9px] text-zinc-500 leading-normal">
-                            Gunakan format miring <code class="text-zinc-300 font-mono">AUD/USD</code> untuk Forex, atau kode emiten pasar seperti <code class="text-zinc-300 font-mono">AAPL</code> / <code class="text-zinc-300 font-mono">TSLA</code> untuk saham luar negeri.
+                            Gunakan format miring <code class="text-zinc-300 font-mono">AUD/USD</code> untuk Forex, atau kode emiten seperti <code class="text-zinc-300 font-mono">AAPL</code> untuk saham.
                         </p>
+                    </div>
+
+                    <!-- Multi-Timeframe Checkboxes for Analysis -->
+                    <div class="bg-brandInput/40 border border-brandBorder rounded-lg p-3">
+                        <label class="block text-[10px] text-zinc-400 font-semibold mb-2 uppercase tracking-wide">Pilih Timeframe Analisis (Bisa Pilih > 1)</label>
+                        <div class="grid grid-cols-4 gap-2 text-xs">
+                            <label class="flex items-center space-x-1.5 cursor-pointer hover:text-white transition-colors">
+                                <input type="checkbox" name="tfAnalyze" value="1m" class="rounded border-zinc-700 bg-brandInput text-brandAccent focus:ring-0">
+                                <span>1m</span>
+                            </label>
+                            <label class="flex items-center space-x-1.5 cursor-pointer hover:text-white transition-colors">
+                                <input type="checkbox" name="tfAnalyze" value="5m" class="rounded border-zinc-700 bg-brandInput text-brandAccent focus:ring-0">
+                                <span>5m</span>
+                            </label>
+                            <label class="flex items-center space-x-1.5 cursor-pointer hover:text-white transition-colors">
+                                <input type="checkbox" name="tfAnalyze" value="15m" checked class="rounded border-zinc-700 bg-brandInput text-brandAccent focus:ring-0">
+                                <span>15m</span>
+                            </label>
+                            <label class="flex items-center space-x-1.5 cursor-pointer hover:text-white transition-colors">
+                                <input type="checkbox" name="tfAnalyze" value="1H" checked class="rounded border-zinc-700 bg-brandInput text-brandAccent focus:ring-0">
+                                <span>1H</span>
+                            </label>
+                            <label class="flex items-center space-x-1.5 cursor-pointer hover:text-white transition-colors">
+                                <input type="checkbox" name="tfAnalyze" value="4H" checked class="rounded border-zinc-700 bg-brandInput text-brandAccent focus:ring-0">
+                                <span>4H</span>
+                            </label>
+                            <label class="flex items-center space-x-1.5 cursor-pointer hover:text-white transition-colors">
+                                <input type="checkbox" name="tfAnalyze" value="1D" class="rounded border-zinc-700 bg-brandInput text-brandAccent focus:ring-0">
+                                <span>1D</span>
+                            </label>
+                            <label class="flex items-center space-x-1.5 cursor-pointer hover:text-white transition-colors">
+                                <input type="checkbox" name="tfAnalyze" value="1W" class="rounded border-zinc-700 bg-brandInput text-brandAccent focus:ring-0">
+                                <span>1W</span>
+                            </label>
+                            <label class="flex items-center space-x-1.5 cursor-pointer hover:text-white transition-colors">
+                                <input type="checkbox" name="tfAnalyze" value="1M" class="rounded border-zinc-700 bg-brandInput text-brandAccent focus:ring-0">
+                                <span>1M</span>
+                            </label>
+                        </div>
                     </div>
 
                     <!-- Sandbox Mode Toggle Switch -->
@@ -257,7 +422,7 @@
                             <p class="text-xs font-semibold text-zinc-200">Gunakan Sandbox Mode</p>
                             <p class="text-[10px] text-zinc-500">Gunakan data simulasi cepat tanpa API Key</p>
                         </div>
-                        <label class="relative inline-flex items-center cursor-pointer">
+                        <label class="relative inline-flex items-center cursor-pointer select-none">
                             <input type="checkbox" id="sandboxToggle" checked class="sr-only peer" onchange="toggleSandboxMode()">
                             <div class="w-9 h-5 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brandSuccess"></div>
                         </label>
@@ -287,7 +452,7 @@
                     <span id="tickerPrice" class="text-sm font-mono font-bold text-brandSuccess mt-1">Fetching...</span>
                 </div>
                 <div class="bg-brandCard border border-brandBorder p-3 rounded-xl flex flex-col justify-between hover:border-zinc-700 transition-all">
-                    <span class="text-[10px] text-zinc-400 font-medium tracking-wide uppercase">Persentase Perubahan</span>
+                    <span class="text-[10px] text-zinc-400 font-medium tracking-wide uppercase">Visual Chart TF</span>
                     <span id="tickerChange" class="text-sm font-mono font-bold text-zinc-300 mt-1">--</span>
                 </div>
                 <div class="bg-brandCard border border-brandBorder p-3 rounded-xl flex flex-col justify-between hover:border-zinc-700 transition-all">
@@ -320,11 +485,10 @@
                         </span>
                         <div class="h-4 w-[1px] bg-brandBorder"></div>
                         <span class="text-xs font-mono font-bold text-zinc-300 uppercase tracking-widest flex items-center gap-1.5">
-                            <i class="fa-solid fa-terminal text-brandAccent"></i> LAPORAN AI ANALIS STRATEGIS
+                            <i class="fa-solid fa-terminal text-brandAccent"></i> LAPORAN AI ANALIS STRATEGIS (MULTI-TF)
                         </span>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <!-- Actions like copying or clearing report outputs -->
                         <button onclick="copyToClipboard()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5" title="Copy to Clipboard">
                             <i class="fa-regular fa-copy"></i> Copy
                         </button>
@@ -335,14 +499,14 @@
                 </div>
 
                 <!-- Terminal Content Box with parsed Markdowns -->
-                <div class="flex-1 p-5 overflow-y-auto leading-relaxed text-zinc-300" id="analysisOutputTerminal">
+                <div class="flex-1 p-5 overflow-y-auto leading-relaxed text-zinc-300 animate-fadeIn" id="analysisOutputTerminal">
                     <div class="flex flex-col items-center justify-center text-center py-20 text-zinc-500 h-full">
                         <div class="relative mb-4">
                             <i class="fa-solid fa-brain text-5xl opacity-20"></i>
                             <div class="absolute -top-1 -right-1 bg-brandAccent text-[8px] text-white py-0.5 px-1.5 rounded-full uppercase tracking-widest font-extrabold animate-bounce">Ready</div>
                         </div>
                         <h3 class="text-sm font-bold text-zinc-400 mb-1">Menunggu Instruksi Analisis Anda</h3>
-                        <p class="text-xs text-zinc-600 max-w-sm">Unggah dokumen strategi PDF pasar Anda di kiri, tentukan aset lalu klik "Mulai Analisis Strategis" untuk menghasilkan laporan profesional.</p>
+                        <p class="text-xs text-zinc-600 max-w-sm font-medium leading-relaxed">Unggah dokumen strategi PDF Anda di kiri, tentukan parameter multi-timeframe, lalu klik "Mulai Analisis". Otak AI akan membandingkan keselarasan lilin teknikal secara real-time.</p>
                     </div>
                 </div>
             </div>
@@ -354,17 +518,96 @@
     <!-- Custom Web Client Toast Notifications -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs"></div>
 
-    <!-- Logika Javascript Utama / Client Side Execution -->
-    <script>
+    <!-- Firebase Integrations (Module) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Integrasi Firebase Config resmi dari pengguna
+        const firebaseConfig = {
+            apiKey: "AIzaSyD5MZ01KZ68BwXJh4NKUsqdVePZpnfAWek",
+            authDomain: "ai-analist-id.firebaseapp.com",
+            projectId: "ai-analist-id",
+            storageBucket: "ai-analist-id.firebasestorage.app",
+            messagingSenderId: "540011504603",
+            appId: "1:540011504603:web:85db0d62939fa5b3777dfe",
+            measurementId: "G-GRNH9QLJH9"
+        };
+
+        const appId = firebaseConfig.projectId || 'ai-analist-id';
+
+        let app, db, auth;
+        let isFirebaseInitialized = false;
+        let unsubscribeStrategies = null;
+
+        // Inisialisasi SDK Firebase dengan konfigurasi static
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+            isFirebaseInitialized = true;
+            console.log("Firebase berhasil dihubungkan ke project: " + appId);
+        } catch (err) {
+            console.error("Firebase SDK init failed:", err);
+        }
+
         // Set worker options path dynamically using CDN library configuration
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
         // Local Storage State Variables holding active session data
         let extractedPdfs = [];
         let isAnalyzingState = false;
+        let tvWidgetInstance = null;
+        let isVisionModeForced = false;
+        let currentAuthMode = 'login'; // 'login' or 'register'
+
+        // Fungsi pembantu untuk mendapatkan objek Tanggal New York secara murni dan akurat (EST/EDT)
+        function getNewYorkDate() {
+            try {
+                const now = new Date();
+                const formatter = new Intl.DateTimeFormat("en-US", {
+                    timeZone: "America/New_York",
+                    year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit', second: '2-digit',
+                    hour12: false
+                });
+                const parts = formatter.formatToParts(now);
+                const map = new Map(parts.map(p => [p.type, p.value]));
+                const nyIsoStr = `${map.get('year')}-${map.get('month')}-${map.get('day')}T${map.get('hour')}:${map.get('minute')}:${map.get('second')}`;
+                return new Date(nyIsoStr);
+            } catch (err) {
+                console.error("Gagal mendapatkan NY Date, menggunakan waktu lokal cadangan:", err);
+                return new Date();
+            }
+        }
+
+        // Timeframe parameters mapping to TradingView Interval structure
+        const timeframeMapping = {
+            "1m": "1",
+            "5m": "5",
+            "15m": "15",
+            "1H": "60",
+            "4H": "240",
+            "1D": "D",
+            "1W": "W",
+            "1M": "M"
+        };
+
+        // Timeframe parameter mapping to TwelveData Intervals standard
+        const twelveDataIntervalMapping = {
+            "1m": "1min",
+            "5m": "5min",
+            "15m": "15min",
+            "1H": "1h",
+            "4H": "4h",
+            "1D": "1day",
+            "1W": "1week",
+            "1M": "1month"
+        };
 
         // On document load startup initialization sequences
-        window.onload = function() {
+        window.addEventListener('DOMContentLoaded', () => {
             loadSavedCredentials();
             updateCurrentTime();
             setInterval(updateCurrentTime, 1000);
@@ -372,13 +615,174 @@
             // Start default chart loading sequence (e.g. EUR/USD)
             handleMarketChange();
             setupDragAndDrop();
-        };
 
-        // Current real-time UTC standard systems display updater
+            // Setup authentication status observer
+            if (isFirebaseInitialized) {
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        // User is signed in
+                        document.getElementById('authScreen').classList.add('hidden');
+                        document.getElementById('userEmailBadge').innerText = user.email;
+                        showToast(`Trader terhubung: ${user.email}`, 'success');
+                        
+                        // Subscribe to Firestore for real-time document sync
+                        subscribeUserStrategies(user.uid);
+                    } else {
+                        // User is signed out
+                        document.getElementById('authScreen').classList.remove('hidden');
+                        if (unsubscribeStrategies) {
+                            unsubscribeStrategies();
+                            unsubscribeStrategies = null;
+                        }
+                        clearExtractedPdfsState();
+                    }
+                });
+            } else {
+                // If Firebase is not initialized, we run in standalone local mode with mock authentication
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('userInfoHeader').innerHTML = `
+                    <span class="bg-amber-950 text-amber-400 border border-amber-900/60 text-[10px] font-mono px-2 py-1 rounded">Offline Mode</span>
+                `;
+                showToast("Firebase Config tidak terdeteksi. Berjalan dalam mode lokal offline.", "warning");
+            }
+        });
+
+        // Subscribe to Firestore real-time strategy records (RULE 1 & RULE 2)
+        function subscribeUserStrategies(userId) {
+            if (!db) return;
+
+            // RULE 1: STRICT PATH
+            const strategiesCol = collection(db, 'artifacts', appId, 'users', userId, 'strategies');
+
+            // RULE 2: No Complex Queries (Simple collection query)
+            unsubscribeStrategies = onSnapshot(strategiesCol, (snapshot) => {
+                extractedPdfs = [];
+                snapshot.forEach((docSnap) => {
+                    extractedPdfs.push(docSnap.data());
+                });
+                renderPdfRegistryToUI();
+                updatePdfHeaderCounters();
+            }, (error) => {
+                console.error("Firestore loading error:", error);
+                showToast("Gagal menyelaraskan dokumen dari database.", "danger");
+            });
+        }
+
+        // Save strategy to database (RULE 1)
+        async function saveStrategyToFirestore(pdfData) {
+            if (!db || !auth || !auth.currentUser) return;
+            const userId = auth.currentUser.uid;
+            
+            // RULE 1: STRICT PATH
+            const docRef = doc(db, 'artifacts', appId, 'users', userId, 'strategies', pdfData.id);
+            try {
+                await setDoc(docRef, pdfData);
+            } catch (err) {
+                console.error("Error writing strategy:", err);
+                showToast("Gagal menyimpan strategi ke server.", "danger");
+            }
+        }
+
+        // Delete strategy from database (RULE 1)
+        async function deleteStrategyFromFirestore(docId) {
+            if (!db || !auth || !auth.currentUser) return;
+            const userId = auth.currentUser.uid;
+
+            // RULE 1: STRICT PATH
+            const docRef = doc(db, 'artifacts', appId, 'users', userId, 'strategies', docId);
+            try {
+                await deleteDoc(docRef);
+            } catch (err) {
+                console.error("Error deleting strategy:", err);
+                showToast("Gagal menghapus strategi dari server.", "danger");
+            }
+        }
+
+        // Handle Sign In & Registration Submit Forms
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            if (!isFirebaseInitialized) return;
+
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const submitText = document.getElementById('authSubmitText');
+
+            submitBtn.disabled = true;
+            submitText.innerText = currentAuthMode === 'login' ? "Memasuki Sesi..." : "Mendaftarkan Akun...";
+
+            try {
+                if (currentAuthMode === 'login') {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } else {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    showToast("Registrasi Berhasil! Sesi Anda telah terhubung.", "success");
+                }
+            } catch (err) {
+                console.error("Auth Failure:", err);
+                let message = "Kombinasi email atau sandi tidak valid.";
+                if (err.code === 'auth/email-already-in-use') message = "Alamat email ini sudah terdaftar.";
+                if (err.code === 'auth/weak-password') message = "Kata sandi minimal berisi 6 karakter.";
+                showToast(message, "danger");
+            } finally {
+                submitBtn.disabled = false;
+                submitText.innerText = currentAuthMode === 'login' ? "Masuk Sekarang" : "Daftarkan Akun Baru";
+            }
+        }
+
+        // Toggle Auth Registration Mode Screen
+        function toggleAuthMode() {
+            const title = document.getElementById('authTitle');
+            const subtitle = document.getElementById('authSubtitle');
+            const submitText = document.getElementById('authSubmitText');
+            const switchText = document.getElementById('authSwitchText');
+            const switchBtn = document.getElementById('authSwitchBtn');
+
+            if (currentAuthMode === 'login') {
+                currentAuthMode = 'register';
+                title.innerText = "Daftar Trader Baru";
+                subtitle.innerText = "Buat akun trading terproteksi Anda sekarang juga";
+                submitText.innerText = "Daftarkan Akun Baru";
+                switchText.innerText = "Sudah memiliki akun?";
+                switchBtn.innerText = "Masuk Sesi";
+            } else {
+                currentAuthMode = 'login';
+                title.innerText = "Sign In Trader";
+                subtitle.innerText = "Akses repositori strategi & analisis multi-dokumen terproteksi";
+                submitText.innerText = "Masuk Sekarang";
+                switchText.innerText = "Belum memiliki akun?";
+                switchBtn.innerText = "Daftar Baru";
+            }
+        }
+
+        // Signout/Logout Action
+        async function handleLogout() {
+            if (!isFirebaseInitialized) return;
+            try {
+                await signOut(auth);
+                showToast("Sesi trading berhasil diakhiri.", "info");
+            } catch (err) {
+                showToast("Gagal mengeluarkan sesi trading.", "danger");
+            }
+        }
+
+        function clearExtractedPdfsState() {
+            extractedPdfs = [];
+            renderPdfRegistryToUI();
+            updatePdfHeaderCounters();
+        }
+
+        // Current real-time NY display updater (UTC-4/UTC-5 dependent on DST)
         function updateCurrentTime() {
-            const now = new Date();
-            const timeString = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
-            document.getElementById('system-time').innerText = timeString;
+            try {
+                const nyDate = getNewYorkDate();
+                const pad = (num) => String(num).padStart(2, '0');
+                const nyTimeFormatted = `${nyDate.getFullYear()}-${pad(nyDate.getMonth() + 1)}-${pad(nyDate.getDate())} ${pad(nyDate.getHours())}:${pad(nyDate.getMinutes())}:${pad(nyDate.getSeconds())} (New York Time)`;
+                document.getElementById('system-time').innerText = nyTimeFormatted;
+            } catch (err) {
+                console.error("Gagal membaca NY Time:", err);
+                document.getElementById('system-time').innerText = "--:--:-- NY Time";
+            }
         }
 
         // Helper to convert typical user-typed ticker formats to TradingView standards
@@ -389,7 +793,6 @@
                 if (clean === 'XAUUSD') return 'OANDA:XAUUSD';
                 return 'FX:' + clean;
             }
-            // Fallback default format for single stock tickers
             return symbolStr;
         }
 
@@ -402,45 +805,8 @@
             }
 
             document.getElementById('tickerSymbol').innerText = customVal;
-            document.getElementById('chartLoadingOverlay').classList.remove('hidden');
-
-            const tvSymbol = getTradingViewSymbol(customVal);
-
-            try {
-                // Initialize the advanced TradingView widget with the custom symbol
-                new TradingView.widget({
-                    "autosize": true,
-                    "symbol": tvSymbol,
-                    "interval": "D",
-                    "timezone": "Etc/UTC",
-                    "theme": "dark",
-                    "style": "1",
-                    "locale": "id",
-                    "enable_publishing": false,
-                    "hide_side_toolbar": false,
-                    "allow_symbol_change": false,
-                    "container_id": "tradingview-chart-container",
-                    "studies": [
-                        "RSI@tv-basicstudies",
-                        "MASimple@tv-basicstudies"
-                    ],
-                    "onChartReady": function() {
-                        document.getElementById('chartLoadingOverlay').classList.add('hidden');
-                    }
-                });
-
-                // Set fallback timeout for loading transition states
-                setTimeout(() => {
-                    document.getElementById('chartLoadingOverlay').classList.add('hidden');
-                }, 1200);
-
-                // Instantly fetch/simulate active prices
-                fetchMarketPriceSummary(customVal);
-
-            } catch (err) {
-                console.error("Custom TV Chart rendering error:", err);
-                document.getElementById('chartLoadingOverlay').classList.add('hidden');
-            }
+            rebuildTradingViewWidget();
+            fetchMarketPriceSummary(customVal);
         }
 
         // Toggle secure visibility values of configuration tokens input values
@@ -456,13 +822,15 @@
             }
         }
 
-        // Load secure API Keys configuration cache from local disk client browser securely
+        // Load credentials from local cache on startup
         function loadSavedCredentials() {
             const gemini = localStorage.getItem('tr_gemini_key');
+            const model = localStorage.getItem('tr_gemini_model') || 'gemini-3-flash-preview';
             const market = localStorage.getItem('tr_market_key');
             const sandbox = localStorage.getItem('tr_sandbox_active');
 
             if (gemini) document.getElementById('geminiApiKey').value = gemini;
+            if (model) document.getElementById('geminiModelSelector').value = model;
             if (market) document.getElementById('marketApiKey').value = market;
             
             if (sandbox !== null) {
@@ -470,50 +838,53 @@
                 document.getElementById('sandboxToggle').checked = isSandbox;
                 toggleSandboxModeState(isSandbox);
             } else {
-                // JIKA ada API Key Market terdeteksi saat load, matikan Sandbox secara default
+                // If TwelveData API key exists, auto-disable sandbox mode
                 const defaultSandboxState = market ? false : true;
                 document.getElementById('sandboxToggle').checked = defaultSandboxState;
                 toggleSandboxModeState(defaultSandboxState);
             }
         }
 
-        // Store secure credentials configurations locally
+        // Store configuration locally
         function saveCredentials() {
             const gemini = document.getElementById('geminiApiKey').value.trim();
+            const model = document.getElementById('geminiModelSelector').value;
             const market = document.getElementById('marketApiKey').value.trim();
             
             localStorage.setItem('tr_gemini_key', gemini);
+            localStorage.setItem('tr_gemini_model', model);
             localStorage.setItem('tr_market_key', market);
             
             showToast('Konfigurasi Berhasil disimpan ke Browser Cache.', 'success');
 
-            // Jika user memasukkan TwelveData API Key, otomatis matikan Sandbox Mode agar data live aktif
             if (market !== "") {
                 const sandboxToggle = document.getElementById('sandboxToggle');
+                // Deactivate sandbox if active since a key is provided
                 if (sandboxToggle.checked) {
                     sandboxToggle.checked = false;
                     localStorage.setItem('tr_sandbox_active', 'false');
                     toggleSandboxModeState(false);
-                    
-                    // Segera segarkan data harga menggunakan API baru
-                    const selector = document.getElementById('marketAssetSelector');
-                    fetchMarketPriceSummary(selector.value);
                 }
             }
+            
+            const selector = document.getElementById('marketAssetSelector');
+            fetchMarketPriceSummary(selector.value);
         }
 
-        // Wipe data securely off browser database cache
+        // Wipe data off browser database cache
         function clearCredentials() {
             localStorage.removeItem('tr_gemini_key');
+            localStorage.removeItem('tr_gemini_model');
             localStorage.removeItem('tr_market_key');
             
             document.getElementById('geminiApiKey').value = '';
+            document.getElementById('geminiModelSelector').value = 'gemini-3-flash-preview';
             document.getElementById('marketApiKey').value = '';
             
             showToast('Konfigurasi berhasil dihapus.', 'info');
         }
 
-        // Toggle internal Sandbox/Live API logic modes configurations
+        // Toggle Sandbox/Live API logic modes configurations
         function toggleSandboxMode() {
             const isChecked = document.getElementById('sandboxToggle').checked;
             localStorage.setItem('tr_sandbox_active', isChecked);
@@ -535,7 +906,16 @@
             }
         }
 
-        // Setup Drag-and-drop listener system for multi PDF strategist upload UI
+        function toggleVisionModeSetting() {
+            isVisionModeForced = document.getElementById('visionModeToggle').checked;
+            if (isVisionModeForced) {
+                showToast('Vision Mode diaktifkan. PDF akan dirender sebagai gambar untuk memotong watermark.', 'info');
+            } else {
+                showToast('Vision Mode dinonaktifkan. Menggunakan ekstraksi teks cepat (standard).', 'info');
+            }
+        }
+
+        // Setup Drag-and-drop listener system for multi PDF strategists
         function setupDragAndDrop() {
             const dropZone = document.getElementById('dropZone');
             const fileInput = document.getElementById('pdfFileInput');
@@ -575,16 +955,17 @@
                     continue;
                 }
 
-                // Push custom skeleton document state indicator layout inside files registry list UI
                 const docId = 'pdf-doc-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
                 addPdfPlaceholderToUI(docId, file.name);
 
                 try {
                     const arrayBuffer = await file.arrayBuffer();
                     const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    
                     let textResult = "";
+                    let isVisionActiveForThisFile = isVisionModeForced;
 
-                    // Perform iterative extraction logic from pages
+                    // Standard text-based extraction
                     for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
                         const page = await pdfDoc.getPage(pageNum);
                         const content = await page.getTextContent();
@@ -592,20 +973,57 @@
                         textResult += pageText + "\n";
                     }
 
-                    if (textResult.trim().length === 0) {
-                        throw new Error("Tidak ada teks terdeteksi atau PDF di-scan tanpa OCR.");
+                    // Auto-fallback to vision mode if text extraction reads negligible text
+                    if (textResult.trim().length < 150) {
+                        isVisionActiveForThisFile = true;
                     }
 
-                    // Update local arrays state registry
-                    extractedPdfs.push({
+                    let imagePagesBase64 = [];
+
+                    // Render pages as images (Vision Mode) if triggered
+                    if (isVisionActiveForThisFile) {
+                        const totalPagesToRender = Math.min(pdfDoc.numPages, 3);
+                        updatePdfPlaceholderStatus(docId, `Rendering ${totalPagesToRender} halaman...`);
+                        
+                        for (let pageNum = 1; pageNum <= totalPagesToRender; pageNum++) {
+                            const page = await pdfDoc.getPage(pageNum);
+                            const viewport = page.getViewport({ scale: 1.5 }); // High-fidelity scale
+                            
+                            const canvas = document.createElement('canvas');
+                            const context = canvas.getContext('2d');
+                            canvas.height = viewport.height;
+                            canvas.width = viewport.width;
+
+                            await page.render({
+                                canvasContext: context,
+                                viewport: viewport
+                            }).promise;
+
+                            // Compress image as jpeg (0.75 quality) to preserve tokens and avoid API lag
+                            const jpegBase64 = canvas.toDataURL('image/jpeg', 0.75).split(',')[1];
+                            imagePagesBase64.push(jpegBase64);
+                        }
+                    }
+
+                    // Create file data object
+                    const pdfDataObject = {
                         id: docId,
                         name: file.name,
                         text: textResult,
+                        mode: isVisionActiveForThisFile ? 'vision' : 'text',
+                        images: imagePagesBase64,
                         chars: textResult.length
-                    });
+                    };
 
-                    // Update current template representation successfully
-                    updatePdfPlaceholderSuccess(docId, textResult.length);
+                    // Persist to Cloud Database if connected, otherwise save in memory array
+                    if (isFirebaseInitialized && auth.currentUser) {
+                        await saveStrategyToFirestore(pdfDataObject);
+                    } else {
+                        extractedPdfs.push(pdfDataObject);
+                        renderPdfRegistryToUI();
+                        updatePdfHeaderCounters();
+                    }
+
                     showToast(`Selesai memproses "${file.name}" secara lokal.`, 'success');
 
                 } catch (error) {
@@ -614,14 +1032,12 @@
                     showToast(`Terjadi kesalahan pada "${file.name}": ${error.message}`, 'danger');
                 }
             }
-            updatePdfHeaderCounters();
         }
 
-        // UI Manipulation methods for PDF registries list view
+        // UI Modification methods for PDF list view
         function addPdfPlaceholderToUI(id, filename) {
             const list = document.getElementById('pdfRegistryList');
             
-            // Remove empty placeholder card if it's there
             if (extractedPdfs.length === 0 && list.querySelector('.fa-box-open')) {
                 list.innerHTML = '';
             }
@@ -632,7 +1048,7 @@
                         <i class="fa-solid fa-spinner animate-spin text-emerald-500"></i>
                         <div class="min-w-0">
                             <p class="text-xs font-semibold text-white truncate max-w-[150px] sm:max-w-[200px]" title="${filename}">${filename}</p>
-                            <p class="text-[10px] text-zinc-500 font-medium">Mengekstrak teks...</p>
+                            <p id="status-${id}" class="text-[10px] text-zinc-500 font-medium">Mengekstrak berkas...</p>
                         </div>
                     </div>
                 </div>
@@ -640,76 +1056,125 @@
             list.insertAdjacentHTML('beforeend', itemHtml);
         }
 
-        function updatePdfPlaceholderSuccess(id, length) {
-            const el = document.getElementById(id);
-            if (!el) return;
-
-            el.innerHTML = `
-                <div class="flex items-center space-x-2.5 min-w-0">
-                    <i class="fa-solid fa-circle-check text-emerald-500"></i>
-                    <div class="min-w-0">
-                        <p class="text-xs font-semibold text-white truncate max-w-[140px] sm:max-w-[220px]">${el.querySelector('.truncate').innerText}</p>
-                        <p class="text-[10px] text-zinc-400 font-semibold">${length.toLocaleString()} Karakter</p>
-                    </div>
-                </div>
-                <button onclick="removePdf('${id}')" class="text-zinc-500 hover:text-red-400 p-1 rounded-md transition-colors">
-                    <i class="fa-solid fa-trash-can text-xs"></i>
-                </button>
-            `;
+        function updatePdfPlaceholderStatus(id, text) {
+            const el = document.getElementById(`status-${id}`);
+            if (el) el.innerText = text;
         }
 
-        function removePdf(id) {
-            removePdfFromUI(id);
-            extractedPdfs = extractedPdfs.filter(pdf => pdf.id !== id);
-            updatePdfHeaderCounters();
-            showToast("Strategi dihapus dari repositori.", "info");
+        // Render complete registry view of PDFs
+        function renderPdfRegistryToUI() {
+            const list = document.getElementById('pdfRegistryList');
+            list.innerHTML = '';
+
+            if (extractedPdfs.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-6 text-zinc-600 text-xs flex flex-col items-center justify-center gap-2">
+                        <i class="fa-solid fa-box-open text-xl opacity-40"></i>
+                        Belum ada dokumen strategi.
+                    </div>
+                `;
+                return;
+            }
+
+            extractedPdfs.forEach(pdf => {
+                let badgeHtml = '';
+                let detailText = '';
+
+                if (pdf.mode === 'vision') {
+                    badgeHtml = `<span class="bg-emerald-950 text-emerald-400 border border-emerald-900/60 text-[9px] font-bold px-1.5 py-0.5 rounded ml-2 flex items-center gap-1"><i class="fa-solid fa-eye"></i> Vision</span>`;
+                    detailText = `${pdf.images ? pdf.images.length : 0} Halaman (Gambar)`;
+                } else {
+                    badgeHtml = `<span class="bg-zinc-800 text-zinc-300 border border-zinc-700/60 text-[9px] font-bold px-1.5 py-0.5 rounded ml-2 flex items-center gap-1"><i class="fa-solid fa-file-lines"></i> Text</span>`;
+                    detailText = `${(pdf.chars || 0).toLocaleString()} Karakter`;
+                }
+
+                const itemHtml = `
+                    <div id="${pdf.id}" class="bg-brandInput border border-brandBorder rounded-lg p-2.5 flex justify-between items-center transition-all hover:border-zinc-700">
+                        <div class="flex items-center space-x-2.5 min-w-0">
+                            <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                            <div class="min-w-0">
+                                <div class="flex items-center">
+                                    <p class="text-xs font-semibold text-white truncate max-w-[120px] sm:max-w-[180px]">${pdf.name}</p>
+                                    ${badgeHtml}
+                                </div>
+                                <p class="text-[10px] text-zinc-400 font-semibold mt-0.5">${detailText}</p>
+                            </div>
+                        </div>
+                        <button onclick="removePdf('${pdf.id}')" class="text-zinc-500 hover:text-red-400 p-1 rounded-md transition-colors">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                list.insertAdjacentHTML('beforeend', itemHtml);
+            });
+        }
+
+        async function removePdf(id) {
+            if (isFirebaseInitialized && auth.currentUser) {
+                await deleteStrategyFromFirestore(id);
+            } else {
+                extractedPdfs = extractedPdfs.filter(pdf => pdf.id !== id);
+                renderPdfRegistryToUI();
+                updatePdfHeaderCounters();
+                showToast("Strategi dihapus dari repositori.", "info");
+            }
         }
 
         function removePdfFromUI(id) {
             const el = document.getElementById(id);
             if (el) el.remove();
-
-            const list = document.getElementById('pdfRegistryList');
-            if (list.children.length === 0) {
-                list.innerHTML = `
-                    <div class="text-center py-6 text-zinc-600 text-xs flex flex-col items-center justify-center gap-2">
-                        <i class="fa-solid fa-box-open text-xl opacity-40"></i>
-                        Belum ada dokumen strategi yang terunggah.
-                    </div>
-                `;
-            }
         }
 
         function updatePdfHeaderCounters() {
             document.getElementById('pdfCounter').innerText = `${extractedPdfs.length} PDF`;
         }
 
-        // Initialize TradingView Advanced Widget on selected market change
+        // Rebuild and update TradingView Advanced Widget
         function handleMarketChange() {
             const selector = document.getElementById('marketAssetSelector');
             const customContainer = document.getElementById('customAssetContainer');
             
             if (selector.value === 'CUSTOM') {
                 customContainer.classList.remove('hidden');
-                // Don't trigger loading until they enter input and press Apply
                 return;
             } else {
                 customContainer.classList.add('hidden');
             }
 
-            const option = selector.options[selector.selectedIndex];
-            const tvSymbol = option.getAttribute('data-tv');
-            const marketSymbolName = selector.value;
+            const assetName = selector.value;
+            document.getElementById('tickerSymbol').innerText = assetName;
+            rebuildTradingViewWidget();
+            fetchMarketPriceSummary(assetName);
+        }
 
-            document.getElementById('tickerSymbol').innerText = marketSymbolName;
+        function handleChartTimeframeChange() {
+            const tf = document.getElementById('chartTimeframeSelector').value;
+            showToast(`Mengubah interval bagan visual ke ${tf}...`, 'info');
+            rebuildTradingViewWidget();
+        }
+
+        function rebuildTradingViewWidget() {
+            const selector = document.getElementById('marketAssetSelector');
+            let symbolVal = selector.value;
+            
+            if (symbolVal === 'CUSTOM') {
+                symbolVal = document.getElementById('customAssetInput').value.trim().toUpperCase() || 'EUR/USD';
+            }
+
+            const tvSymbol = getTradingViewSymbol(symbolVal);
+            const tfSelectorVal = document.getElementById('chartTimeframeSelector').value;
+            const tvInterval = timeframeMapping[tfSelectorVal] || '15';
+
             document.getElementById('chartLoadingOverlay').classList.remove('hidden');
 
             try {
-                // Initialize standard responsive tradingview widgets
-                new TradingView.widget({
+                // Clear old widget before creating a new one to prevent canvas leak
+                document.getElementById('tradingview-chart-container').innerHTML = '';
+
+                tvWidgetInstance = new TradingView.widget({
                     "autosize": true,
                     "symbol": tvSymbol,
-                    "interval": "D",
+                    "interval": tvInterval,
                     "timezone": "Etc/UTC",
                     "theme": "dark",
                     "style": "1",
@@ -727,13 +1192,11 @@
                     }
                 });
 
-                // Set short timeout backup to hide loading spinner 
+                document.getElementById('tickerChange').innerText = tfSelectorVal.toUpperCase();
+
                 setTimeout(() => {
                     document.getElementById('chartLoadingOverlay').classList.add('hidden');
-                }, 1200);
-
-                // Fetch associated pricing indicators
-                fetchMarketPriceSummary(marketSymbolName);
+                }, 1000);
 
             } catch (err) {
                 console.error("TV Chart rendering error:", err);
@@ -745,18 +1208,16 @@
         async function fetchMarketPriceSummary(symbol) {
             const isSandbox = document.getElementById('sandboxToggle').checked;
             const priceEl = document.getElementById('tickerPrice');
-            const changeEl = document.getElementById('tickerChange');
             const volumeEl = document.getElementById('tickerVolume');
 
             priceEl.className = "text-sm font-mono font-bold text-zinc-400 animate-pulse";
             priceEl.innerText = "Membaca...";
 
             if (isSandbox) {
-                // Simulate pricing indexes statistics natively inside Client Sandbox mode
                 setTimeout(() => {
                     const mockData = generateMockMarketData(symbol);
                     renderMarketDataToUI(mockData);
-                }, 400);
+                }, 300);
             } else {
                 const apiKey = document.getElementById('marketApiKey').value.trim();
                 if (!apiKey) {
@@ -767,10 +1228,9 @@
                 }
 
                 try {
-                    // Normalize symbol queries values mapping for TwelveData
                     let querySymbol = symbol;
                     if (symbol === 'USOIL') {
-                        querySymbol = 'WTI/USD'; // Commodity mapping
+                        querySymbol = 'WTI/USD'; 
                     }
 
                     const response = await fetch(`https://api.twelvedata.com/quote?symbol=${querySymbol}&apikey=${apiKey}`);
@@ -817,7 +1277,6 @@
             else if (symbol === 'XAU/USD') { price = 2415.60 + (variance * 150); volume = "85.4K Oz"; }
             else if (symbol === 'USOIL') { price = 78.45 + variance * 5; volume = "142.1K Bbl"; }
             else {
-                // Smart hash algorithm to simulate constant pricing indicators based on written custom code
                 let hash = 0;
                 for (let i = 0; i < symbol.length; i++) {
                     hash = symbol.charCodeAt(i) + ((hash << 5) - hash);
@@ -839,104 +1298,298 @@
 
         function renderMarketDataToUI(data) {
             const priceEl = document.getElementById('tickerPrice');
-            const changeEl = document.getElementById('tickerChange');
             const volumeEl = document.getElementById('tickerVolume');
 
-            // Format correct decimation
             const isInt = data.price > 100;
             const priceStr = isInt ? data.price.toFixed(2) : data.price.toFixed(5);
             priceEl.innerText = priceStr;
 
-            // Apply coloring based on asset movement directions
             if (data.changePercent >= 0) {
                 priceEl.className = "text-sm font-mono font-bold text-brandSuccess";
-                changeEl.className = "text-sm font-mono font-bold text-brandSuccess";
-                changeEl.innerText = `+${data.changePercent.toFixed(2)}%`;
             } else {
                 priceEl.className = "text-sm font-mono font-bold text-brandDanger";
-                changeEl.className = "text-sm font-mono font-bold text-brandDanger";
-                changeEl.innerText = `${data.changePercent.toFixed(2)}%`;
             }
 
             volumeEl.innerText = data.volume;
         }
 
-        // Core orchestration logic when clicking "MULAI ANALISIS STRATEGIS"
-        async function startFullAnalysis() {
-            if (isAnalyzingState) return;
+        // Fetch or simulate OHLC candlestick data history to prevent AI hallucinations
+        async function fetchOHLCDataForTimeframe(symbol, tf, apiKey, isSandbox) {
+            const interval = twelveDataIntervalMapping[tf] || '15min';
+            const outputSize = 12; // Fetch last 12 candles to analyze price action accurately
 
+            if (isSandbox) {
+                return generateMockOHLCHistory(symbol, tf, outputSize);
+            }
+
+            try {
+                let querySymbol = symbol;
+                if (symbol === 'USOIL') {
+                    querySymbol = 'WTI/USD';
+                }
+
+                const response = await fetch(`https://api.twelvedata.com/time_series?symbol=${querySymbol}&interval=${interval}&apikey=${apiKey}&outputsize=${outputSize}`);
+                if (!response.ok) {
+                    throw new Error(`Time series error status: ${response.status}`);
+                }
+                const result = await response.json();
+
+                if (result.status === "error" || !result.values) {
+                    throw new Error(result.message || "TwelveData historical limit reached.");
+                }
+
+                // Map standard properties array
+                return result.values.map(val => ({
+                    datetime: val.datetime,
+                    open: parseFloat(val.open),
+                    high: parseFloat(val.high),
+                    low: parseFloat(val.low),
+                    close: parseFloat(val.close),
+                    volume: val.volume || "0"
+                }));
+
+            } catch (err) {
+                console.warn(`Gagal fetch OHLC untuk TF ${tf}, menggunakan fallback simulasi.`, err);
+                return generateMockOHLCHistory(symbol, tf, outputSize);
+            }
+        }
+
+        // Generate highly realistic mock candle database structures
+        function generateMockOHLCHistory(symbol, tf, length = 12) {
+            let basePrice = 1.0850;
+            if (symbol === 'USD/JPY') basePrice = 155.80;
+            else if (symbol === 'XAU/USD') basePrice = 2415.60;
+            else if (symbol === 'SPX') basePrice = 5210.50;
+            else if (symbol === 'IXIC') basePrice = 16340.20;
+            else if (symbol === 'USOIL') basePrice = 78.45;
+
+            let candles = [];
+            let currentPrice = basePrice - (length * (basePrice * 0.0005)); // Start lower for an overall bullish/rising trend simulation
+
+            // Pastikan poros waktu pembuatan candle sandbox adalah Waktu NY saat ini agar sinkron dengan jam header
+            const nyDate = getNewYorkDate();
+            
+            // Konversi timeframe string ke total menit
+            let intervalMinutes = 15;
+            if (tf === '1m') intervalMinutes = 1;
+            else if (tf === '5m') intervalMinutes = 5;
+            else if (tf === '15m') intervalMinutes = 15;
+            else if (tf === '1H') intervalMinutes = 60;
+            else if (tf === '4H') intervalMinutes = 240;
+            else if (tf === '1D') intervalMinutes = 1440;
+            else if (tf === '1W') intervalMinutes = 10080;
+            else if (tf === '1M') intervalMinutes = 43200;
+
+            for (let i = 0; i < length; i++) {
+                // Biased slightly upwards (0.65) to demonstrate clear Bullish Candles on recent index intervals
+                const isBullish = Math.random() < 0.65;
+                const bodySize = (Math.random() * 0.0008 + 0.0001) * basePrice;
+                
+                const open = currentPrice;
+                const close = isBullish ? (open + bodySize) : (open - bodySize);
+                
+                const maxOC = Math.max(open, close);
+                const minOC = Math.min(open, close);
+                
+                const upperWick = (Math.random() * 0.0004) * basePrice;
+                const lowerWick = (Math.random() * 0.0004) * basePrice;
+                
+                const high = maxOC + upperWick;
+                const low = Math.max(0.0001, minOC - lowerWick);
+
+                // Hitung mundur waktu lilin berdasarkan milidetik waktu New York secara konsisten
+                const candleTime = new Date(nyDate.getTime() - (length - i) * intervalMinutes * 60 * 1000);
+                const pad = (num) => String(num).padStart(2, '0');
+                const formattedNyTime = `${candleTime.getFullYear()}-${pad(candleTime.getMonth() + 1)}-${pad(candleTime.getDate())} ${pad(candleTime.getHours())}:${pad(candleTime.getMinutes())}:${pad(candleTime.getSeconds())}`;
+
+                candles.push({
+                    datetime: formattedNyTime,
+                    open: parseFloat(open.toFixed(5)),
+                    high: parseFloat(high.toFixed(5)),
+                    low: parseFloat(low.toFixed(5)),
+                    close: parseFloat(close.toFixed(5)),
+                    volume: Math.floor(5000 + Math.random() * 15000)
+                });
+
+                currentPrice = close;
+            }
+
+            // Return chronological array (latest first for analytical reading efficiency)
+            return candles.reverse();
+        }
+
+        // Core Execution Pipeline to trigger strategic multi-timeframe analytical reports
+        async function startFullAnalysis() {
             const geminiKey = document.getElementById('geminiApiKey').value.trim();
+            const modelName = document.getElementById('geminiModelSelector').value;
+            
             if (!geminiKey) {
-                showToast("Harap masukkan Gemini API Key yang valid terlebih dahulu.", "danger");
+                showToast("Harap masukkan Gemini API Key terlebih dahulu.", "warning");
                 return;
             }
 
             const selector = document.getElementById('marketAssetSelector');
-            const selectedMarket = selector.value;
+            let selectedMarket = selector.value;
+            if (selectedMarket === 'CUSTOM') {
+                selectedMarket = document.getElementById('customAssetInput').value.trim().toUpperCase();
+                if (!selectedMarket) {
+                    showToast("Harap isi simbol kustom terlebih dahulu.", "warning");
+                    return;
+                }
+            }
+
             const priceVal = document.getElementById('tickerPrice').innerText;
-            const changeVal = document.getElementById('tickerChange').innerText;
             const volumeVal = document.getElementById('tickerVolume').innerText;
+            const liveNyTime = document.getElementById('system-time').innerText;
+            const isSandbox = document.getElementById('sandboxToggle').checked;
+            const marketApiKey = document.getElementById('marketApiKey').value.trim();
+            
+            // Get selected multi-timeframe checkboxes
+            const selectedTfs = Array.from(document.querySelectorAll('input[name="tfAnalyze"]:checked')).map(el => el.value);
+            if (selectedTfs.length === 0) {
+                showToast("Harap pilih minimal satu Timeframe untuk dianalisis.", "warning");
+                return;
+            }
+            
+            // Collect text inputs
+            const customInstruction = document.getElementById('customInstructionInput').value.trim();
 
             setLoadingState(true);
 
-            // Access text representations dynamically
-            const strategyContext = extractedPdfs.map((pdf, idx) => `
-                === STRATEGY DOCUMENT ${idx+1}: ${pdf.name} ===
-                [CHARACTERS COUNT: ${pdf.chars}]
-                ${pdf.text}
-            `).join("\n\n");
+            // Fetch actual/simulated historical OHLC data blocks for ALL chosen timeframes
+            let ohlcPromptContext = "";
+            try {
+                const ohlcResults = await Promise.all(
+                    selectedTfs.map(async (tf) => {
+                        const data = await fetchOHLCDataForTimeframe(selectedMarket, tf, marketApiKey, isSandbox);
+                        return { tf, data };
+                    })
+                );
+
+                // Format candle context for direct strict evaluation by Gemini
+                ohlcResults.forEach(({ tf, data }) => {
+                    ohlcPromptContext += `\n[HISTORI CANDLESTICK (OHLC) - TIMEFRAME ${tf.toUpperCase()}]\n`;
+                    ohlcPromptContext += `Format urutan: Lilin 1 adalah Lilin AKTIF Terbaru saat ini.\n`;
+                    data.forEach((candle, idx) => {
+                        // Mark clearly if this is Bullish or Bearish so AI cannot hallucinate direction
+                        const candleDirection = candle.close >= candle.open ? "BULLISH (HIJAU / CLOSE >= OPEN)" : "BEARISH (MERAH / CLOSE < OPEN)";
+                        ohlcPromptContext += `Lilin ${idx + 1} (${candle.datetime}):\n`;
+                        ohlcPromptContext += `   - Open: ${candle.open}\n`;
+                        ohlcPromptContext += `   - High: ${candle.high}\n`;
+                        ohlcPromptContext += `   - Low: ${candle.low}\n`;
+                        ohlcPromptContext += `   - Close: ${candle.close}\n`;
+                        ohlcPromptContext += `   - Arah Sebenarnya: ${candleDirection}\n`;
+                        ohlcPromptContext += `   - Volume: ${candle.volume}\n`;
+                    });
+                });
+            } catch (err) {
+                console.error("Gagal mengompilasi data lilin:", err);
+                ohlcPromptContext = "\n[PERINGATAN] Gagal memuat data lilin OHLC secara sempurna. Gunakan asumsi aksi harga terakhir.";
+            }
+
+            // Access text-based strategies
+            const strategyTextContext = extractedPdfs
+                .filter(pdf => pdf.mode === 'text')
+                .map((pdf, idx) => `
+                    === STRATEGY DOCUMENT ${idx+1}: ${pdf.name} (Teks) ===
+                    ${pdf.text}
+                `).join("\n\n");
+
+            // Inform Gemini about visual strategy files
+            const strategyVisionInfo = extractedPdfs
+                .filter(pdf => pdf.mode === 'vision')
+                .map((pdf, idx) => `[File Gambar ${idx+1}: ${pdf.name} - Lembar visual disisipkan langsung sebagai payload gambar di bawah]`)
+                .join("\n");
 
             // Assembly prompt context structures
             const finalPrompt = `
-                Kamu adalah seorang "Senior Trading Analyst & Senior Risk Manager" di dana lindung nilai (hedge fund) papan atas institusional global.
+                Kamu adalah seorang "Senior Trading Analyst & Senior Risk Manager" di dana lindung hedge fund institusional papan atas global.
                 
-                Tugas utama kamu adalah menganalisis kondisi pasar real-time saat ini terhadap berbagai aturan strategi teknis, taktis, dan manajemen risiko yang diunggah oleh pengguna di bawah.
+                Tugas utama kamu adalah melakukan analisis teknikal komprehensif, multi-timeframe (Multi-TF Alignment), serta mencocokkan kondisi pasar live saat ini dengan aturan-aturan trading terlampir.
                 
-                Lakukan penggabungan strategi secara ketat dan berikan ulasan analisis mendalam.
-                
-                [MARKET DATA LIVE]
+                [PARAMETRE PASAR LIVE]
                 Simbol: ${selectedMarket}
                 Harga Terakhir: ${priceVal}
-                Persentase Perubahan: ${changeVal}
                 Volume Global: ${volumeVal}
+                Tanggal & Waktu Live (New York Time Zone): ${liveNyTime}
                 
-                [STRATEGI YANG DIEKSTRAK DARI DOKUMEN PDF PENGGUNA]
-                ${strategyContext.length > 0 ? strategyContext : "Sistem mencatat tidak ada dokumen strategi eksternal terunggah. Gunakan standar emas analisis aksi harga (Price Action), Teori Dow, Fibonacci, dan parameter manajemen risiko ketat default institusional."}
+                PENTING UNTUK ANALISIS SESI: 
+                - Gunakan "Tanggal & Waktu Live NY" di atas untuk menilai sesi pasar yang sedang berjalan (apakah Sesi New York, Sesi London, atau Sesi Asia sedang berjalan). Analisis bagaimana jam perdagangan aktif saat ini memengaruhi likuiditas, volatilitas, dan potensi manipulasi harga (seperti sesi pembukaan, pemburu likuiditas, dll) sesuai dengan aturan strategi PDF Anda.
+                - PASTIKAN data timestamp lilin (OHLC) di bawah ini dievaluasi secara sinkron dengan waktu New York tersebut. Segala bentuk perbedaan waktu harus diselaraskan secara rasional karena data market real-time dari bursa global mungkin memiliki zona waktu asalnya sendiri (misal: UTC untuk Forex, EST untuk saham).
                 
+                [TIMEFRAME UTAMA YANG HARUS DIANALISIS]
+                Timeframe Terpilih: ${selectedTfs.join(", ").toUpperCase()}
+                
+                [DATA HISTORIS LILIN REAL-TIME / HISTORICAL CANDLES]
+                Berikut adalah data OHLC aktual dari server. Lakukan pembacaan Price Action secara presisi berdasarkan angka-angka ini. Jangan berhalusinasi:
+                ${ohlcPromptContext}
+
+                Instruksi Evaluasi Candlestick (PENTING!):
+                - Periksa hubungan nilai Open vs Close untuk masing-masing lilin di atas. Jika Close lebih tinggi dari Open, lilin tersebut 100% BULLISH. Jika Close lebih rendah dari Open, lilin tersebut 100% BEARISH. Evaluasi ini harus tercermin akurat pada laporan analisis Anda.
+                - Hitung sumbu atas (High - Max(Open, Close)) dan sumbu bawah (Min(Open, Close) - Low) untuk menilai penolakan harga (Rejection / Pinbar).
+                - Lakukan analisis top-down (Top-Down Analysis). Ambil timeframe terbesar yang dipilih sebagai jangkar tren utama (Major Trend Bias).
+                - Gunakan timeframe menengah untuk mengonfirmasi perpindahan struktur pasar (Market Structure Shift / Break of Structure).
+                - Gunakan timeframe terkecil dari daftar pilihan sebagai penentu koordinat pemicu entri yang sangat tajam (Entry Trigger Execution).
+                
+                [STRATEGI YANG DIEKSTRAK DARI DOKUMEN TEXT PENGGUNA]
+                ${strategyTextContext.length > 0 ? strategyTextContext : "Tidak ada berkas teks langsung."}
+                
+                [DOKUMEN STRATEGI BERBASIS GAMBAR / WATERMARK]
+                ${strategyVisionInfo.length > 0 ? strategyVisionInfo + "\n\nINSTRUKSI KHUSUS VISION: Bacalah lembar lampiran gambar dokumen PDF di bawah dengan seksama. Abaikan segala bentuk watermark (latar belakang tipis, tulisan watermark teks pengganggu) yang tumpang tindih. Fokuslah mengekstrak tabel, diagram, alur panah, dan teks petunjuk perdagangan murni di dalamnya." : "Tidak ada berkas PDF visual."}
+                
+                [INSTRUKSI/CATATAN TAMBAHAN DARI USER (HIGH PRIORITY)]
+                ${customInstruction.length > 0 ? `BACA DAN PATUHI KETENTUAN KHUSUS BERIKUT: "${customInstruction}"` : "Tidak ada instruksi kustom teks tambahan."}
+
                 Susun laporan taktis yang sangat terperinci dalam format Markdown dengan pembagian bab berikut:
-                1. RINGKASAN EKSEKUTIF & SENTIMEN PASAR
-                2. KESELARASAN STRATEGIS (Apakah struktur harga live saat ini sejalan atau melanggar aturan-aturan dalam strategi dokumen PDF terlampir?)
-                3. ANALISIS LEVEL KUNCI TEKNIKAL (Tentukan Support, Resistance, serta Pivot Point spesifik berdasarkan aksi harga real-time)
-                4. REKOMENDASI TRADING EKSEKUTIF (Tentukan entri, stop loss defensif, level take profit bertahap, rasio risk-to-reward)
-                5. EVALUASI RISIKO & ENJIN KATALIS (Sebutkan risiko makro, parameter emosi, dan peringatan mitigasi modal)
+                1. RINGKASAN EKSEKUTIF & SENTIMEN PASAR (Sesuai dengan korelasi timeframe ${selectedTfs.join(" & ").toUpperCase()})
+                2. ANALISIS ALIGNMENT MULTI-TIMEFRAME (Secara detail bahas pergerakan tren dari TF terbesar hingga TF terkecil yang dipilih, tunjukkan apakah ada divergensi arah atau keselarasan tren murni. Rujuk nilai OHLC lilin di atas untuk membuktikan bias Bullish/Bearish Anda)
+                3. KESELARASAN STRATEGIS (Apakah struktur harga live saat ini sejalan atau melanggar aturan-aturan dalam dokumen PDF/Gambar dan materi instruksi teks tambahan terlampir?)
+                4. ANALISIS LEVEL KUNCI TEKNIKAL (Tentukan Support, Resistance, serta Pivot Point spesifik berdasarkan aksi harga real-time pada interval yang telah dipilih)
+                5. REKOMENDASI TRADING EKSEKUTIF (Tentukan entri, stop loss defensif, level take profit bertahap, rasio risk-to-reward)
+                6. EVALUASI RISIKO & ENJIN KATALIS (Sebutkan risiko makro, parameter emosi, dan peringatan mitigasi modal)
 
                 Harap berikan respons dalam bahasa Indonesia dengan nada profesional, tajam, objektif, tanpa basa-basi pemasaran, dan sangat fokus pada pelestarian modal (capital preservation). Gunakan tabel Markdown jika diperlukan untuk merepresentasikan level harga.
             `;
 
+            // Prepare Gemini Multimodal Payload
+            const payloadParts = [{ text: finalPrompt }];
+
+            // Push base64 images to payload parts for scanned/watermarked documents
+            extractedPdfs.forEach(pdf => {
+                if (pdf.mode === 'vision' && pdf.images) {
+                    pdf.images.forEach(imgBase64 => {
+                        payloadParts.push({
+                            inlineData: {
+                                mimeType: "image/jpeg",
+                                data: imgBase64
+                            }
+                        });
+                    });
+                }
+            });
+
             try {
-                // Initialize request details to Gemini model endpoint using exponential backoff
-                const responseText = await callGeminiWithRetry(geminiKey, finalPrompt);
-                
-                // Parse markdown elements formatting
+                const responseText = await callGeminiMultimodal(geminiKey, modelName, payloadParts);
                 renderAnalysisToTerminal(responseText);
                 showToast("Analisis pasar strategis selesai diproses.", "success");
 
             } catch (err) {
                 console.error("Gemini API Pipeline execution failure:", err);
-                renderAnalysisToTerminal(`### <i class="fa-solid fa-triangle-exclamation text-brandDanger"></i> Gagal Melakukan Analisis\n\nTerjadi kegagalan saat menghubungi Gemini API Server.\n\n**Penyebab Detail:**\n\`${err.message}\`\n\n**Solusi Pemecahan:**\n1. Pastikan API key Gemini Anda valid dan memiliki kuota limit aktif.\n2. Jika kuota limit habis, lakukan peningkatan lisensi.\n3. Harap cek koneksi internet klien Anda.`);
+                renderAnalysisToTerminal(`### <i class="fa-solid fa-triangle-exclamation text-brandDanger"></i> Gagal Melakukan Analisis\n\nTerjadi kegagalan saat menghubungi Gemini API Server.\n\n**Penyebab Detail:**\n\`${err.message}\`\n\n**Solusi Pemecahan:**\n1. Pastikan API key Gemini Anda valid dan memiliki kuota limit aktif.\n2. Jika Anda memproses PDF berukuran raksasa dalam Vision Mode, coba kurangi jumlah file atau gunakan berkas berbasis teks.`);
                 showToast("Koneksi API Gemini gagal diproses.", "danger");
             } finally {
                 setLoadingState(false);
             }
         }
 
-        // Gemini REST client API request helper containing exponential backoff retries
-        async function callGeminiWithRetry(apiKey, prompt, retries = 3, delay = 1000) {
-            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        // Gemini REST client API request helper supporting base64 visual inputs
+        async function callGeminiMultimodal(apiKey, modelName, parts, retries = 3, delay = 1000) {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
             
             const payload = {
                 contents: [{
-                    parts: [{ text: prompt }]
+                    role: "user",
+                    parts: parts
                 }]
             };
 
@@ -949,11 +1602,10 @@
                     });
 
                     if (response.status === 429) {
-                        // Rate limit exceeded error
                         if (attempt === retries) throw new Error("Terlalu banyak permintaan (Rate limit 429) setelah 3 kali percobaan.");
                         console.warn(`Attempt ${attempt} - Gemini API busy (429). Retrying in ${delay}ms...`);
                         await sleep(delay);
-                        delay *= 2; // Exponential delay scaling
+                        delay *= 2; 
                         continue;
                     }
 
@@ -978,7 +1630,6 @@
             }
         }
 
-        // Thread suspension helper
         function sleep(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
         }
@@ -992,17 +1643,17 @@
             if (isLoading) {
                 btn.disabled = true;
                 btn.className = "w-full bg-zinc-800 text-zinc-500 font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-not-allowed";
-                btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-base"></i><span>MENGEKSTRAK STRATEGI & ANALISIS...</span>`;
+                btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-base"></i><span>MEMUAT OHLC & ME-NYUSUN LAPORAN AI...</span>`;
                 
                 terminal.innerHTML = `
-                    <div class="flex flex-col items-center justify-center py-20 text-center space-y-4">
+                    <div class="flex flex-col items-center justify-center py-20 text-center space-y-4 animate-pulse">
                         <div class="relative">
                             <div class="w-16 h-16 border-4 border-brandBorder border-t-brandAccent rounded-full animate-spin"></div>
                             <i class="fa-solid fa-brain text-xl text-brandAccent absolute inset-0 m-auto flex items-center justify-center"></i>
                         </div>
                         <div class="space-y-1.5">
-                            <h4 class="text-xs font-mono font-semibold tracking-wider text-zinc-200">MENGHUBUNGKAN INTELEKTUAL DEEP-ENGINE</h4>
-                            <p class="text-[11px] text-zinc-500 max-w-xs mx-auto">Membaca dokumen taktis dan mengekstrak aturan harga ke core prompt model Gemini...</p>
+                            <h4 class="text-xs font-mono font-semibold tracking-wider text-zinc-200">MENGANALISIS ALIRAN STRUKTUR LILIN (OHLC)</h4>
+                            <p class="text-[11px] text-zinc-500 max-w-xs mx-auto">Membaca data historis Open-High-Low-Close secara akurat untuk mencocokkan arah candlestick sesungguhnya...</p>
                         </div>
                     </div>
                 `;
@@ -1017,21 +1668,16 @@
         function renderAnalysisToTerminal(rawMarkdown) {
             const terminal = document.getElementById('analysisOutputTerminal');
             
-            // Clean up basic HTML tags
             let html = rawMarkdown
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;");
 
-            // Build structural replacement rules for markdown tokens
-            // Markdown tables compilation to gorgeous responsive grid tables styling
+            // Convert tables
             html = html.replace(/\|(.+)\|/g, function(match) {
-                // Skip parsing visual table markers borders definitions
                 if (match.includes('---')) return '<div class="border-t border-brandBorder my-0"></div>';
                 
                 const cells = match.split('|').slice(1, -1);
-                const isHeader = match.toLowerCase().includes('support') || match.toLowerCase().includes('resistance') || match.toLowerCase().includes('level') || !html.includes('</thead>');
-                
                 let rowHtml = '<div class="grid grid-cols-' + cells.length + ' gap-2 bg-brandInput/40 p-2 border-b border-brandBorder/60 hover:bg-brandInput/90 transition-all">';
                 cells.forEach(cell => {
                     const cleanCell = cell.trim();
@@ -1041,7 +1687,7 @@
                 return rowHtml;
             });
 
-            // Convert bullet points, headings, boldings
+            // Convert headings and markdown tokens
             html = html
                 .replace(/^### (.*$)/gim, '<h4 class="text-xs font-extrabold text-brandSuccess tracking-wider uppercase mt-5 mb-2.5 flex items-center gap-1.5 border-b border-brandBorder pb-1.5"><i class="fa-solid fa-angle-right"></i> $1</h4>')
                 .replace(/^## (.*$)/gim, '<h3 class="text-sm font-extrabold text-white tracking-widest uppercase mt-6 mb-3 border-b-2 border-brandAccent/80 pb-2"><i class="fa-solid fa-chevron-right text-brandAccent"></i> $1</h3>')
@@ -1051,14 +1697,12 @@
                 .replace(/^\s*-\s+(.*$)/gim, '<div class="flex items-start space-x-2 my-1.5"><span class="text-brandAccent mt-1 text-xs">•</span><span class="text-xs text-zinc-300 leading-relaxed">$1</span></div>')
                 .replace(/^\s*\*\s+(.*$)/gim, '<div class="flex items-start space-x-2 my-1.5"><span class="text-brandAccent mt-1 text-xs">•</span><span class="text-xs text-zinc-300 leading-relaxed">$1</span></div>')
                 .replace(/`([^`]+)`/g, '<code class="bg-brandInput text-emerald-400 px-1.5 py-0.5 rounded text-xs font-mono border border-brandBorder">$1</code>')
-                // Render paragraphs beautifully
                 .replace(/\n\s*\n/g, '<div class="mb-4"></div>')
                 .replace(/\n/g, '<br>');
 
             terminal.innerHTML = `<div class="font-sans leading-relaxed text-xs space-y-1">${html}</div>`;
         }
 
-        // Action: Copy complete report content directly to client clipboard
         function copyToClipboard() {
             const terminal = document.getElementById('analysisOutputTerminal');
             const textContent = terminal.innerText;
@@ -1068,7 +1712,6 @@
                 return;
             }
 
-            // Fallback selection system copy as per developer constraint rules
             const tempTextArea = document.createElement("textarea");
             tempTextArea.value = textContent;
             document.body.appendChild(tempTextArea);
@@ -1083,7 +1726,6 @@
             document.body.removeChild(tempTextArea);
         }
 
-        // Action: Download analysis output as clean plain-text formatting file
         function downloadReportAsText() {
             const terminal = document.getElementById('analysisOutputTerminal');
             const textContent = terminal.innerText;
@@ -1114,11 +1756,9 @@
             showToast("Laporan berhasil diunduh sebagai berkas TXT.", "success");
         }
 
-        // Display toast system notifications
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             
-            // Build visual dynamic icon configuration
             let iconClass = 'fa-solid fa-circle-info text-blue-400';
             let borderClass = 'border-blue-500/30';
             let bgClass = 'bg-blue-950/90';
@@ -1152,13 +1792,11 @@
 
             container.insertAdjacentHTML('beforeend', toastHtml);
             
-            // Render transition effects smoothly after inserting DOM node
             const toastElement = document.getElementById(id);
             setTimeout(() => {
                 toastElement.classList.remove('translate-y-2', 'opacity-0');
             }, 50);
 
-            // Automatic dismiss trigger sequence
             setTimeout(() => {
                 dismissToast(id);
             }, 6000);
@@ -1171,6 +1809,25 @@
                 setTimeout(() => el.remove(), 300);
             }
         }
+
+        // Bind functions directly to the global window object to work with inline onclicks/onchanges
+        window.toggleVisibility = toggleVisibility;
+        window.saveCredentials = saveCredentials;
+        window.clearCredentials = clearCredentials;
+        window.toggleSandboxMode = toggleSandboxMode;
+        window.toggleVisionModeSetting = toggleVisionModeSetting;
+        window.handleMarketChange = handleMarketChange;
+        window.handleChartTimeframeChange = handleChartTimeframeChange;
+        window.applyCustomAsset = applyCustomAsset;
+        window.removePdf = removePdf;
+        window.startFullAnalysis = startFullAnalysis;
+        window.copyToClipboard = copyToClipboard;
+        window.downloadReportAsText = downloadReportAsText;
+        window.dismissToast = dismissToast;
+        window.handleAuthSubmit = handleAuthSubmit;
+        window.toggleAuthMode = toggleAuthMode;
+        window.handleLogout = handleLogout;
+
     </script>
 </body>
 </html>
